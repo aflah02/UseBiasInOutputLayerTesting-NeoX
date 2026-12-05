@@ -1,0 +1,78 @@
+{'torch': '2.3.0a0+ebedce2', 'deepspeed': '0.16.5+91d1c55b', 'transformers': '4.51.3', 'transformer-engine': '1.12.0'}
+index, name, memory.total [MiB]
+0, NVIDIA H100 PCIe, 81559 MiB
+1, NVIDIA H100 PCIe, 81559 MiB
+[2026-12-05 10:56:36,398] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-05 10:56:36,422] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+df: /tmp/.triton/autotune: No such file or directory
+df: /tmp/.triton/autotune: No such file or directory
+Unable to import Mamba kernels. Install them from our requirements/requirements-mamba.txt,     or directly from https://github.com/state-spaces/mamba
+Unable to import Mamba kernels. Install them from our requirements/requirements-mamba.txt,     or directly from https://github.com/state-spaces/mamba
+For s3 checkpointing, please install boto3 either using requirements/requirements-s3.txt or https://github.com/boto/boto3
+For s3 checkpointing, please install hf_transfer either using requirements/requirements-s3.txt or https://github.com/huggingface/hf_transfer
+For s3 checkpointing, please install boto3 either using requirements/requirements-s3.txt or https://github.com/boto/boto3
+For s3 checkpointing, please install hf_transfer either using requirements/requirements-s3.txt or https://github.com/huggingface/hf_transfer
+NeoXArgs.configure_distributed_args() using world size: 2 and model-parallel size: 2 
+> building CharLevelTokenizer tokenizer ...
+ > padded vocab (size: 512) with 0 dummy tokens (new size: 512)
+> initializing torch distributed ...
+[2026-12-05 10:56:42,336] [INFO] [comm.py:658:init_distributed] cdb=None
+[2026-12-05 10:56:42,336] [INFO] [comm.py:689:init_distributed] Initializing TorchBackend in DeepSpeed with backend nccl
+> initializing model parallel with size 2
+MPU DP: [0]
+MPU DP: [1]
+MPU PP: [0]
+MPU PP: [1]
+MPU MP: [0, 1]
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:1125:configure] Activation Checkpointing Information
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:1126:configure] ----Partition Activations False, CPU CHECKPOINTING False
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:1127:configure] ----contiguous Memory Checkpointing False with 2 total layers
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:1128:configure] ----Synchronization False
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:1129:configure] ----Profiling time in checkpointing False
+> setting random seeds to 1234 ...
+[2026-12-05 10:56:42,341] [INFO] [checkpointing.py:229:model_parallel_cuda_manual_seed] > initializing model parallel cuda seeds on global rank 0, model parallel rank 0, and data parallel rank 0 with model parallel seed: 3952 and data parallel seed: 1234
+make: Entering directory '/checkout/megatron/data'
+[2026-12-05 10:56:42,538] [INFO] [comm.py:658:init_distributed] cdb=None
+[2026-12-05 10:56:42,578] [INFO] [config.py:734:__init__] Config mesh_device None world_size = 1
+g++ -O3 -Wall -shared -std=c++11 -fPIC -fdiagnostics-color -I/usr/include/python3.10 -I/usr/local/lib/python3.10/dist-packages/pybind11/include helpers.cpp -o helpers.cpython-310-x86_64-linux-gnu.so
+ > number of parameters on model parallel rank 1: 83520
+/usr/bin/ld: cannot open output file helpers.cpython-310-x86_64-linux-gnu.so: Read-only file system
+collect2: error: ld returned 1 exit status
+make: Leaving directory '/checkout/megatron/data'
+make: *** [Makefile:9: helpers.cpython-310-x86_64-linux-gnu.so] Error 1
+Making C++ dataset helpers module failed, exiting.
+[2026-12-05 10:56:50,048] torch.distributed.elastic.multiprocessing.api: [WARNING] Sending process 94 closing signal SIGTERM
+[2026-12-05 10:56:50,214] torch.distributed.elastic.multiprocessing.api: [ERROR] failed (exitcode: 1) local_rank: 0 (pid: 93) of binary: /usr/bin/python
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/run.py", line 816, in <module>
+    main()
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 347, in wrapper
+    return f(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/run.py", line 812, in main
+    run(args)
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/run.py", line 803, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/launcher/api.py", line 135, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/usr/local/lib/python3.10/dist-packages/torch/distributed/launcher/api.py", line 268, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+logs/use_bias_in_output_layer_testing/train_resume.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-05_10:56:50
+  host      : 9a079d60149e
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 93)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

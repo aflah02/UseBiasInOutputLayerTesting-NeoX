@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="7.121" timestamp="2026-12-05T11:00:36.627781" hostname="36c07866bf52"><testcase classname="" name="tests.unit.test_output_layer_bias" time="0.000"><error message="collection failure">ImportError while importing test module '/checkout/tests/unit/test_output_layer_bias.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/unit/test_output_layer_bias.py:28: in &lt;module&gt;
+    from megatron.model.parameterization import get_param_groups, output_multiplier
+megatron/model/__init__.py:17: in &lt;module&gt;
+    from .gpt2_model import GPT2ModelPipe
+megatron/model/gpt2_model.py:49: in &lt;module&gt;
+    from megatron.model.mamba import ParallelMambaResidualLayerPipe
+megatron/model/mamba/__init__.py:1: in &lt;module&gt;
+    from .mamba import (
+megatron/model/mamba/mamba.py:8: in &lt;module&gt;
+    from mamba_ssm.ops.selective_scan_interface import (
+/mamba/mamba_ssm/__init__.py:3: in &lt;module&gt;
+    from mamba_ssm.ops.selective_scan_interface import selective_scan_fn, mamba_inner_fn
+/mamba/mamba_ssm/ops/selective_scan_interface.py:16: in &lt;module&gt;
+    import selective_scan_cuda
+E   ImportError: /mamba/selective_scan_cuda.cpython-310-x86_64-linux-gnu.so: undefined symbol: _ZN3c104cuda14ExchangeDeviceEa</error></testcase><testcase classname="" name="logs.use_bias_in_output_layer_testing.test_conversion" time="0.000"><error message="collection failure">ImportError while importing test module '/checkout/logs/use_bias_in_output_layer_testing/test_conversion.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+logs/use_bias_in_output_layer_testing/test_conversion.py:8: in &lt;module&gt;
+    from tools.ckpts.convert_hf_to_sequential import convert_hf_to_sequential, shard_sequential_mp
+tools/ckpts/convert_hf_to_sequential.py:22: in &lt;module&gt;
+    from megatron.training import get_model, get_optimizer, get_learning_rate_scheduler
+megatron/training.py:44: in &lt;module&gt;
+    from megatron.model import (
+megatron/model/__init__.py:17: in &lt;module&gt;
+    from .gpt2_model import GPT2ModelPipe
+megatron/model/gpt2_model.py:49: in &lt;module&gt;
+    from megatron.model.mamba import ParallelMambaResidualLayerPipe
+megatron/model/mamba/__init__.py:1: in &lt;module&gt;
+    from .mamba import (
+megatron/model/mamba/mamba.py:8: in &lt;module&gt;
+    from mamba_ssm.ops.selective_scan_interface import (
+/mamba/mamba_ssm/ops/selective_scan_interface.py:16: in &lt;module&gt;
+    import selective_scan_cuda
+E   ImportError: /mamba/selective_scan_cuda.cpython-310-x86_64-linux-gnu.so: undefined symbol: _ZN3c104cuda14ExchangeDeviceEa</error></testcase></testsuite></testsuites>

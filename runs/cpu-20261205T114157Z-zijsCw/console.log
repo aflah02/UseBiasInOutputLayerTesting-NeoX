@@ -1,0 +1,69 @@
+{'torch': '2.3.0a0+ebedce2', 'deepspeed': '0.16.5+91d1c55b', 'transformers': '4.51.3', 'transformer-engine': '1.12.0'}
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-8.0.0, pluggy-1.4.0 -- /usr/bin/python
+hypothesis profile 'default' -> database=InMemoryExampleDatabase({})
+rootdir: /checkout
+configfile: tests/pytest.ini
+plugins: shard-0.1.2, hypothesis-5.35.1, flakefinder-1.1.0, xdist-3.5.0, rerunfailures-13.0, xdoctest-1.0.2, anyio-4.16.0
+collecting ... /usr/local/lib/python3.10/dist-packages/hypothesis/database.py:57: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path='/checkout/.hypothesis/examples'
+  warnings.warn(
+collected 31 items
+Running 31 items in this shard: tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits, tests/unit/test_output_layer_bias.py::test_output_layer_has_no_bias_by_default, tests/unit/test_output_layer_bias.py::test_tensor_parallel_output_layer_bias_matches_one_rank, tests/unit/test_output_layer_bias.py::test_output_layer_bias_requires_untied_embeddings, tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[mup], tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[completep], tests/unit/test_output_layer_bias.py::test_output_layer_bias_in_model_state_dict, tests/unit/test_output_layer_bias.py::test_hf_export_rejects_output_layer_bias, tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[False-1kB], tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[True-1MB], tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[True-1kB], tests/unit/test_output_layer_bias.py::test_mamba_export_rejects_output_layer_bias[use_bias_in_output_layer], tests/unit/test_output_layer_bias.py::test_mamba_export_rejects_output_layer_bias[use-bias-in-output-layer], tests/unit/test_output_layer_bias.py::test_llama_import_splits_lm_head_bias, tests/unit/test_output_layer_bias.py::test_llama_import_rejects_tied_lm_head_bias, tests/unit/test_output_layer_bias.py::test_sequential_import_pads_and_splits_lm_head_bias, tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[1], tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[2], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[untied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[tied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_cli_rejects_unused_head_before_writing[untied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_cli_rejects_unused_head_before_writing[tied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_sequential_import_rejects_discarded_bias_on_disk, logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[50], logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-off-sequential], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-off-pipeline], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-sequential], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-pipeline], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-flag-absent-sequential], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-flag-absent-pipeline]
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits PASSED [  3%]
+tests/unit/test_output_layer_bias.py::test_output_layer_has_no_bias_by_default PASSED [  6%]
+tests/unit/test_output_layer_bias.py::test_tensor_parallel_output_layer_bias_matches_one_rank PASSED [  9%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_requires_untied_embeddings PASSED [ 12%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[mup] PASSED [ 16%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[completep] PASSED [ 19%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_in_model_state_dict PASSED [ 22%]
+tests/unit/test_output_layer_bias.py::test_hf_export_rejects_output_layer_bias PASSED [ 25%]
+tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[False-1kB] PASSED [ 29%]
+tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[True-1MB] PASSED [ 32%]
+tests/unit/test_output_layer_bias.py::test_sequential_import_checks_saved_head_bias[True-1kB] PASSED [ 35%]
+tests/unit/test_output_layer_bias.py::test_mamba_export_rejects_output_layer_bias[use_bias_in_output_layer] PASSED [ 38%]
+tests/unit/test_output_layer_bias.py::test_mamba_export_rejects_output_layer_bias[use-bias-in-output-layer] PASSED [ 41%]
+tests/unit/test_output_layer_bias.py::test_llama_import_splits_lm_head_bias PASSED [ 45%]
+tests/unit/test_output_layer_bias.py::test_llama_import_rejects_tied_lm_head_bias PASSED [ 48%]
+tests/unit/test_output_layer_bias.py::test_sequential_import_pads_and_splits_lm_head_bias PASSED [ 51%]
+tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[1] PASSED [ 54%]
+tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[2] PASSED [ 58%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[untied] PASSED [ 61%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[tied] PASSED [ 64%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_cli_rejects_unused_head_before_writing[untied] PASSED [ 67%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_cli_rejects_unused_head_before_writing[tied] PASSED [ 70%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_sequential_import_rejects_discarded_bias_on_disk PASSED [ 74%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[50] PASSED [ 77%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51] FAILED [ 80%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-off-sequential] PASSED [ 83%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-off-pipeline] PASSED [ 87%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-sequential] PASSED [ 90%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-pipeline] PASSED [ 93%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-flag-absent-sequential] PASSED [ 96%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_rejects_biased_head[bias-on-flag-absent-pipeline] PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_vocab_padding_before_tensor_parallel_split[51] ______________
+logs/use_bias_in_output_layer_testing/test_conversion.py:81: in test_vocab_padding_before_tensor_parallel_split
+    shards = shard_sequential_mp(2, {key: bias})
+tools/ckpts/convert_hf_to_sequential.py:180: in shard_sequential_mp
+    assert size_per_rank % 1.0 == 0.0
+E   AssertionError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90
+  /usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90: SentryHubDeprecationWarning: `sentry_sdk.Hub` is deprecated and will be removed in a future major release. Please consult our 1.x to 2.x migration guide for details on how to migrate `Hub` usage to the new API: https://docs.sentry.io/platforms/python/migration/1.x-to-2.x
+    self.hub = sentry_sdk.Hub(client)
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits
+  /checkout/tests/conftest.py:43: UserWarning: Running test without verifying torch version, please provide an expected torch version with --torch_ver
+    warnings.warn(
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits
+  /checkout/tests/conftest.py:52: UserWarning: Running test without verifying cuda version, please provide an expected cuda version with --cuda_ver
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-------------------- generated xml file: /results/tests.xml --------------------
+=========================== short test summary info ============================
+FAILED logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51]
+================== 1 failed, 30 passed, 3 warnings in 30.16s ===================

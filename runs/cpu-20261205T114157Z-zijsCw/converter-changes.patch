@@ -1,0 +1,265 @@
+diff --git a/tests/unit/test_output_layer_bias.py b/tests/unit/test_output_layer_bias.py
+index e7e3f17..1199121 100644
+--- a/tests/unit/test_output_layer_bias.py
++++ b/tests/unit/test_output_layer_bias.py
+@@ -226,12 +226,56 @@ def test_hf_export_rejects_output_layer_bias():
+             convert_neox_to_hf.create_config(config, architecture=architecture)
+ 
+ 
++@pytest.mark.cpu
++@pytest.mark.parametrize(
++    "biased,shard_size", [(False, "1kB"), (True, "1MB"), (True, "1kB")]
++)
++def test_sequential_import_checks_saved_head_bias(tmp_path, biased, shard_size):
++    from transformers import GPTNeoXConfig, GPTNeoXForCausalLM
++    from tools.ckpts.convert_hf_to_sequential import load_hf_model
++
++    model = GPTNeoXForCausalLM(
++        GPTNeoXConfig(
++            vocab_size=VOCAB,
++            hidden_size=HIDDEN,
++            intermediate_size=16,
++            num_hidden_layers=1,
++            num_attention_heads=2,
++        )
++    )
++    if biased:
++        model.embed_out.bias = torch.nn.Parameter(torch.ones(VOCAB))
++    model.save_pretrained(tmp_path, max_shard_size=shard_size)
++
++    if biased:
++        with pytest.raises(ValueError, match=r"embed_out\.bias"):
++            load_hf_model(tmp_path)
++    else:
++        loaded = load_hf_model(tmp_path)
++        torch.testing.assert_close(loaded.embed_out.weight, model.embed_out.weight)
++
++
++@pytest.mark.cpu
++@pytest.mark.parametrize(
++    "key", ["use_bias_in_output_layer", "use-bias-in-output-layer"]
++)
++def test_mamba_export_rejects_output_layer_bias(key):
++    from tools.ckpts.convert_neox_to_mamba_ssm import create_config
++
++    with pytest.raises(NotImplementedError, match="LM head has no bias"):
++        create_config({key: True})
++
++
+ @pytest.mark.cpu
+ def test_llama_import_splits_lm_head_bias():
+     from tools.ckpts.convert_hf_llama_to_neox import convert_model
+ 
+     hf_config = SimpleNamespace(
+-        num_hidden_layers=0, num_attention_heads=2, num_key_value_heads=2, hidden_size=4
++        num_hidden_layers=0,
++        num_attention_heads=2,
++        num_key_value_heads=2,
++        hidden_size=4,
++        tie_word_embeddings=False,
+     )
+     state_dict = {
+         "model.embed_tokens.weight": torch.randn(VOCAB, 4),
+@@ -251,6 +295,26 @@ def test_llama_import_splits_lm_head_bias():
+     assert all("sequential.4.final_linear.bias" not in shard for shard in shards)
+ 
+ 
++@pytest.mark.cpu
++def test_llama_import_rejects_tied_lm_head_bias():
++    from transformers import LlamaConfig, LlamaForCausalLM
++    from tools.ckpts.convert_hf_llama_to_neox import convert_model
++
++    config = LlamaConfig(
++        vocab_size=VOCAB,
++        hidden_size=HIDDEN,
++        num_hidden_layers=0,
++        num_attention_heads=2,
++        tie_word_embeddings=True,
++    )
++    state = LlamaForCausalLM(config).state_dict()
++    shards = convert_model(state, config, tp_ranks=2)
++    assert all("sequential.4.final_linear.weight" not in shard for shard in shards)
++    state["lm_head.bias"] = torch.zeros(VOCAB)
++    with pytest.raises(ValueError, match="requires no_weight_tying=True"):
++        convert_model(state, config, tp_ranks=2)
++
++
+ @pytest.mark.cpu
+ def test_sequential_import_pads_and_splits_lm_head_bias():
+     from tools.ckpts.convert_hf_to_sequential import shard_pp, shard_sequential_mp
+diff --git a/tools/ckpts/convert_hf_llama_to_neox.py b/tools/ckpts/convert_hf_llama_to_neox.py
+index 44ae93b..0d5bbfb 100644
+--- a/tools/ckpts/convert_hf_llama_to_neox.py
++++ b/tools/ckpts/convert_hf_llama_to_neox.py
+@@ -5,7 +5,19 @@ import os
+ import tqdm
+ 
+ 
+-def convert_model(hf_state_dict, hf_config, tp_ranks):
++def convert_model(hf_state_dict, hf_config, tp_ranks, *, unexpected_keys=()):
++    if hf_config.tie_word_embeddings and (
++        "lm_head.bias" in hf_state_dict or "lm_head.bias" in unexpected_keys
++    ):
++        raise ValueError(
++            "Cannot convert lm_head.bias with tie_word_embeddings=True. "
++            "A NeoX output layer bias requires no_weight_tying=True."
++        )
++    if "lm_head.bias" in unexpected_keys:
++        raise ValueError(
++            "The Hugging Face model did not load lm_head.bias from the checkpoint. "
++            "Converting it would discard the output layer bias."
++        )
+     conv_state_dicts = [{} for _ in range(tp_ranks)]
+     # get embeddings...
+     for i, chunk in enumerate(
+@@ -201,21 +213,21 @@ if __name__ == "__main__":
+     )
+     args = parser.parse_args()
+     assert args.pp == 0, "Pipeline parallelism not supported yet"
+-    tokenizer = AutoTokenizer.from_pretrained(args.model).save_pretrained(
+-        args.model_path + "/tokenizer"
++    model, loading_info = AutoModelForCausalLM.from_pretrained(
++        args.model, torch_dtype="auto", output_loading_info=True
+     )
+-    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype="auto")
+     state_dict = model.state_dict()
+     for key in state_dict.keys():
+         print(key, state_dict[key].shape)
++    tp_state_dicts = convert_model(
++        state_dict, model.config, args.tp, unexpected_keys=loading_info["unexpected_keys"]
++    )
++    AutoTokenizer.from_pretrained(args.model).save_pretrained(
++        args.model_path + "/tokenizer"
++    )
+     os.makedirs(args.model_path, exist_ok=True)
+     # Setup model directory...
+     os.makedirs(f"{args.model_path}/0", exist_ok=True)
+-    # Save the latest file so neox can figure out where to grab the weights...
+-    with open(f"{args.model_path}/latest", "w") as f:
+-        f.write("0")
+-    # Convert the model...
+-    tp_state_dicts = convert_model(state_dict, model.model.config, args.tp)
+     for i in range(args.tp):
+         torch.save(
+             {
+@@ -229,3 +241,5 @@ if __name__ == "__main__":
+             },
+             f"{args.model_path}/0/mp_rank_{i:02d}_model_states.pt",
+         )
++    with open(f"{args.model_path}/latest", "w") as f:
++        f.write("0")
+diff --git a/tools/ckpts/convert_hf_to_sequential.py b/tools/ckpts/convert_hf_to_sequential.py
+index 3256d71..854df17 100644
+--- a/tools/ckpts/convert_hf_to_sequential.py
++++ b/tools/ckpts/convert_hf_to_sequential.py
+@@ -64,6 +64,18 @@ MULTI_GPU_ARGS = " ".join(
+ )
+ 
+ 
++def load_hf_model(model_name_or_path, **kwargs):
++    model, loading_info = GPTNeoXForCausalLM.from_pretrained(
++        model_name_or_path, output_loading_info=True, **kwargs
++    )
++    if "embed_out.bias" in loading_info["unexpected_keys"]:
++        raise ValueError(
++            "The checkpoint contains embed_out.bias, which GPTNeoXForCausalLM "
++            "cannot load. Converting it would discard the output layer bias."
++        )
++    return model
++
++
+ def convert_hf_to_sequential(hf_model, seq_state_dict):
+     """Converts the weights of a HuggingFace model to neox 2.0 format.
+ 
+@@ -585,7 +597,7 @@ if __name__ == "__main__":
+         )
+         # does not change the weights, but is needed to align logits
+         config.update({"hidden_act": "gelu_fast"})
+-        hf_model = GPTNeoXForCausalLM.from_pretrained(
++        hf_model = load_hf_model(
+             f"EleutherAI/{args.hf_model_name}",
+             revision=f"step{args.revision}",
+             config=config,
+diff --git a/tools/ckpts/convert_neox_to_mamba_ssm.py b/tools/ckpts/convert_neox_to_mamba_ssm.py
+index 4354883..f6cac3e 100644
+--- a/tools/ckpts/convert_neox_to_mamba_ssm.py
++++ b/tools/ckpts/convert_neox_to_mamba_ssm.py
+@@ -1,11 +1,5 @@
+ import torch
+ 
+-from convert_neox_to_hf import load_partitions, get_key, get_state
+-
+-from mamba_ssm.models.config_mamba import MambaConfig
+-from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
+-
+-
+ import argparse
+ from typing import Literal
+ import yaml
+@@ -20,6 +14,7 @@ sys.path.append(
+     )
+ )
+ from megatron.tokenizer import build_tokenizer
++from tools.ckpts.convert_neox_to_hf import load_partitions, get_key, get_state
+ 
+ """
+ Conversion utility for converting a Mamba model
+@@ -59,6 +54,14 @@ ARCH = {
+ 
+ 
+ def create_config(neox_config):
++    if get_key(neox_config, "use_bias_in_output_layer", False):
++        raise NotImplementedError(
++            "Cannot export use_bias_in_output_layer=True to mamba_ssm. "
++            "Its LM head has no bias."
++        )
++
++    from mamba_ssm.models.config_mamba import MambaConfig
++
+     class TokenizerArgs:
+         # kinda hacky.
+         # this is to get something with the same interface as is used in build_tokenizer()
+@@ -116,6 +119,7 @@ def convert(
+ ):
+ 
+     mamba_config = create_config(loaded_config)
++    from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
+ 
+     if precision == "auto":
+         print("Auto-detecting precision to save model into...")
+@@ -254,13 +258,24 @@ def convert(
+ 
+     final_layer_norm.load_state_dict(norm_state_dict)
+ 
+-    if not sequential:
++    head_index = get_key(loaded_config, "num-layers") + 4
++    if sequential:
++        bias_key = f"sequential.{head_index}.final_linear.bias"
++        head_states = (shard["module"] for shard in loaded_tp_ranks)
++    else:
+         loaded_tp_ranks = load_partitions(
+             input_checkpoint_path,
+             mp_partitions,
+-            get_key(loaded_config, "num-layers") + 4,
++            head_index,
+             sequential=sequential,
+         )
++        bias_key = "final_linear.bias"
++        head_states = loaded_tp_ranks
++    if any(bias_key in state for state in head_states):
++        raise NotImplementedError(
++            f"Cannot export checkpoint tensor {bias_key} to mamba_ssm. "
++            "Its LM head has no bias."
++        )
+ 
+     lm_head = mamba_model.lm_head
+ 
+@@ -270,7 +285,7 @@ def convert(
+                 get_state(
+                     loaded_tp_ranks,
+                     "final_linear.weight",
+-                    layer_idx=get_key(loaded_config, "num-layers") + 4,
++                    layer_idx=head_index,
+                     sequential=sequential,
+                 ),
+                 dim=0,

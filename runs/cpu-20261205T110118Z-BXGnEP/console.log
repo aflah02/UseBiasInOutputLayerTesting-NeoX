@@ -1,0 +1,112 @@
+{'torch': '2.3.0a0+ebedce2', 'deepspeed': '0.16.5+91d1c55b', 'transformers': '4.51.3', 'transformer-engine': '1.12.0'}
+/usr/local/lib/python3.10/dist-packages/hypothesis/database.py:57: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path='/checkout/.hypothesis/examples'
+  warnings.warn(
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-8.0.0, pluggy-1.4.0 -- /usr/bin/python
+hypothesis profile 'default' -> database=InMemoryExampleDatabase({})
+rootdir: /checkout
+configfile: tests/pytest.ini
+plugins: shard-0.1.2, hypothesis-5.35.1, flakefinder-1.1.0, xdist-3.5.0, rerunfailures-13.0, xdoctest-1.0.2, anyio-4.16.0
+collecting ... collected 19 items
+Running 19 items in this shard: tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits, tests/unit/test_output_layer_bias.py::test_output_layer_has_no_bias_by_default, tests/unit/test_output_layer_bias.py::test_tensor_parallel_output_layer_bias_matches_one_rank, tests/unit/test_output_layer_bias.py::test_output_layer_bias_requires_untied_embeddings, tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[mup], tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[completep], tests/unit/test_output_layer_bias.py::test_output_layer_bias_in_model_state_dict, tests/unit/test_output_layer_bias.py::test_hf_export_rejects_output_layer_bias, tests/unit/test_output_layer_bias.py::test_llama_import_splits_lm_head_bias, tests/unit/test_output_layer_bias.py::test_sequential_import_pads_and_splits_lm_head_bias, tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[1], tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[2], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[untied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[tied], logs/use_bias_in_output_layer_testing/test_conversion.py::test_sequential_import_preserves_bias_from_disk, logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[50], logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_preserves_or_rejects_biased_head[bias-off], logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_preserves_or_rejects_biased_head[bias-on]
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits PASSED [  5%]
+tests/unit/test_output_layer_bias.py::test_output_layer_has_no_bias_by_default PASSED [ 10%]
+tests/unit/test_output_layer_bias.py::test_tensor_parallel_output_layer_bias_matches_one_rank PASSED [ 15%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_requires_untied_embeddings PASSED [ 21%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[mup] PASSED [ 26%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_not_scaled_with_width[completep] PASSED [ 31%]
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_in_model_state_dict PASSED [ 36%]
+tests/unit/test_output_layer_bias.py::test_hf_export_rejects_output_layer_bias PASSED [ 42%]
+tests/unit/test_output_layer_bias.py::test_llama_import_splits_lm_head_bias FAILED [ 47%]
+tests/unit/test_output_layer_bias.py::test_sequential_import_pads_and_splits_lm_head_bias PASSED [ 52%]
+tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[1] PASSED [ 57%]
+tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[2] PASSED [ 63%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[untied] PASSED [ 68%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[tied] FAILED [ 73%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_sequential_import_preserves_bias_from_disk FAILED [ 78%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[50] PASSED [ 84%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51] FAILED [ 89%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_preserves_or_rejects_biased_head[bias-off] PASSED [ 94%]
+logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_preserves_or_rejects_biased_head[bias-on] FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_llama_import_splits_lm_head_bias _____________________
+tests/unit/test_output_layer_bias.py:242: in test_llama_import_splits_lm_head_bias
+    shards = convert_model(state_dict, hf_config, tp_ranks=2)
+tools/ckpts/convert_hf_llama_to_neox.py:156: in convert_model
+    if hf_config.tie_word_embeddings:
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'tie_word_embeddings'
+----------------------------- Captured stdout call -----------------------------
+model.embed_tokens.weight torch.Size([32, 4]) sequential.0.word_embeddings.weight torch.Size([16, 4])
+----------------------------- Captured stderr call -----------------------------
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+_________ test_llama_import_preserves_bias_or_rejects_tied_head[tied] __________
+logs/use_bias_in_output_layer_testing/test_conversion.py:39: in test_llama_import_preserves_bias_or_rejects_tied_head
+    assert all(key in shard for shard in shards), "conversion succeeded and omitted lm_head.bias"
+E   AssertionError: conversion succeeded and omitted lm_head.bias
+E   assert False
+E    +  where False = all(<generator object test_llama_import_preserves_bias_or_rejects_tied_head.<locals>.<genexpr> at 0x746b6c56dd90>)
+----------------------------- Captured stdout call -----------------------------
+model.embed_tokens.weight torch.Size([256, 16]) sequential.0.word_embeddings.weight torch.Size([128, 16])
+model.layers.0.self_attn.o_proj.weight torch.Size([16, 16]) sequential.2.attention.dense.weight torch.Size([16, 8])
+model.layers.0.self_attn.(q/k/v)_proj.weight torch.Size([16, 16]) torch.Size([16, 16]) torch.Size([16, 16]) sequential.2.attention.query_key_value.weight torch.Size([24, 16])
+model.layers.0.mlp.gate_proj.weight torch.Size([32, 16]) model.layers.0.mlp.up_proj.weight torch.Size([32, 16]) sequential.2.mlp.w3.weight torch.Size([32, 16])
+model.layers.0.mlp.down_proj.weight torch.Size([16, 32]) sequential.2.mlp.linear2.weight torch.Size([16, 16])
+----------------------------- Captured stderr call -----------------------------
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 811.75it/s]
+_______________ test_sequential_import_preserves_bias_from_disk ________________
+logs/use_bias_in_output_layer_testing/test_conversion.py:63: in test_sequential_import_preserves_bias_from_disk
+    assert key in converted.keys(), f"checkpoint lost {key}, HF unused keys: {info['unexpected_keys']}"
+E   AssertionError: checkpoint lost sequential.5.final_linear.bias, HF unused keys: ['embed_out.bias']
+E   assert 'sequential.5.final_linear.bias' in dict_keys(['sequential.0.word_embeddings.weight', 'sequential.2.input_layernorm.weight', 'sequential.2.input_layernorm.bias', 'sequential.2.post_attention_layernorm.weight', 'sequential.2.post_attention_layernorm.bias', 'sequential.2.attention.query_key_value.weight', 'sequential.2.attention.query_key_value.bias', 'sequential.2.attention.dense.weight', 'sequential.2.attention.dense.bias', 'sequential.2.mlp.linear1.weight', 'sequential.2.mlp.linear1.bias', 'sequential.2.mlp.linear2.weight', 'sequential.2.mlp.linear2.bias', 'sequential.4.norm.weight', 'sequential.4.norm.bias', 'sequential.5.final_linear.weight'])
+E    +  where dict_keys(['sequential.0.word_embeddings.weight', 'sequential.2.input_layernorm.weight', 'sequential.2.input_layernorm.bias', 'sequential.2.post_attention_layernorm.weight', 'sequential.2.post_attention_layernorm.bias', 'sequential.2.attention.query_key_value.weight', 'sequential.2.attention.query_key_value.bias', 'sequential.2.attention.dense.weight', 'sequential.2.attention.dense.bias', 'sequential.2.mlp.linear1.weight', 'sequential.2.mlp.linear1.bias', 'sequential.2.mlp.linear2.weight', 'sequential.2.mlp.linear2.bias', 'sequential.4.norm.weight', 'sequential.4.norm.bias', 'sequential.5.final_linear.weight']) = <built-in method keys of dict object at 0x746b6c3c2840>()
+E    +    where <built-in method keys of dict object at 0x746b6c3c2840> = {'sequential.0.word_embeddings.weight': tensor([[ 0.0166,  0.0208, -0.0020,  ...,  0.0243,  0.0283,  0.0068],\n        [ 0.0210,  0.0132, -0.0126,  ...,  0.0157, -0.0092,  0.0434],\n        [-0.0011,  0.0143,  0.0289,  ..., -0.0032, -0.0455, -0.0162],\n        ...,\n        [ 0.0032, -0.0057,  0.0152,  ...,  0.0018,  0.0166,  0.0157],\n        [-0.0017, -0.0099,  0.0051,  ...,  0.0208, -0.0039,  0.0042],\n        [ 0.0121,  0.0211, -0.0223,  ..., -0.0434, -0.0159,  0.0177]]), 'sequential.2.attention.dense.bias': tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]), 'sequential.2.attention.dense.weight': tensor([[-2.8029e-03, -6.2783e-03,  9.2402e-03, -2.5754e-02, -3.2025e-02,\n          5.2853e-03, -1.3525e-02, -1.2428e-02, -9.2155e-03,  2.5095e-02,\n         -1.7831e-02, -1.3148e-02,  3.8094e-02, -2.5339e-02, -7.0012e-03,\n         -1.3439e-02],\n        [ 1.9452e-02,  9.1765e-03,  4.1482e-02,  2.7281e-02,  1.0034e-02,\n         -1.8865e-02, -2.5361e-03, -2.8692e-05, -9.2765e-03,  3.5206e-03,\n          7.3760e-03,  7.6778e-04,  2.0930e-03,  1.4285e-03,  2.5202e-02,\n         -6.1007e-03],\n        [ 2.4655e-02,  1.1083e-02, -1.3501e-03, -1.9693e-02,  1.6565e-03,\n         ...02,  2.6238e-02,  1.7211e-04,\n          3.1233e-02, -3.9488e-03,  4.5622e-03, -9.2987e-03,  9.1507e-03,\n         -1.4257e-02,  2.7513e-03,  1.8158e-02,  4.1261e-03, -2.5115e-03,\n         -2.1225e-02],\n        [ 3.5641e-03,  3.1563e-02, -5.4633e-03, -6.9752e-03,  2.3134e-02,\n          2.8476e-02, -5.8993e-02,  1.6174e-02, -2.3480e-02, -1.8131e-02,\n         -1.3845e-02,  1.3512e-02, -1.1661e-02, -1.2463e-02, -3.1904e-02,\n         -2.3422e-02],\n        [ 3.8045e-03,  1.3626e-02, -1.6772e-02,  1.3817e-02,  1.3140e-02,\n         -3.2993e-02,  9.2069e-03, -1.9619e-02, -4.4581e-02,  1.5719e-02,\n          1.8388e-02,  2.7062e-02, -5.1814e-04, -2.6185e-03,  1.7374e-02,\n          1.4238e-02],\n        [-5.6115e-02,  1.7458e-02,  5.9149e-03,  1.2774e-02, -1.3737e-02,\n          2.5422e-02,  4.7939e-03,  2.5019e-02, -6.7543e-04, -4.1709e-04,\n          2.6794e-03, -1.2024e-02,  3.9689e-02, -2.0632e-02, -4.4757e-03,\n         -1.4681e-02]]), 'sequential.2.attention.query_key_value.bias': tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,\n        0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]), ...}.keys
+----------------------------- Captured stdout call -----------------------------
+HF unused keys: ['embed_out.bias'] max logit difference: 2.0
+----------------------------- Captured stderr call -----------------------------
+Some weights of the model checkpoint at /tmp/bias-tests/test_sequential_import_preserv0 were not used when initializing GPTNeoXForCausalLM: ['embed_out.bias']
+- This IS expected if you are initializing GPTNeoXForCausalLM from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing GPTNeoXForCausalLM from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+_____________ test_vocab_padding_before_tensor_parallel_split[51] ______________
+logs/use_bias_in_output_layer_testing/test_conversion.py:72: in test_vocab_padding_before_tensor_parallel_split
+    shards = shard_sequential_mp(2, {key: bias})
+tools/ckpts/convert_hf_to_sequential.py:168: in shard_sequential_mp
+    assert size_per_rank % 1.0 == 0.0
+E   AssertionError
+_________ test_mamba_export_preserves_or_rejects_biased_head[bias-on] __________
+logs/use_bias_in_output_layer_testing/test_conversion.py:122: in test_mamba_export_preserves_or_rejects_biased_head
+    torch.testing.assert_close(actual, expected)
+E   AssertionError: Tensor-likes are not close!
+E   
+E   Mismatched elements: 512 / 512 (100.0%)
+E   Greatest absolute difference: 2.0 at index (0,) (up to 1e-05 allowed)
+E   Greatest relative difference: 1.0 at index (0,) (up to 1.3e-06 allowed)
+----------------------------- Captured stdout call -----------------------------
+> building CharLevelTokenizer tokenizer ...
+ > padded vocab (size: 512) with 0 dummy tokens (new size: 512)
+Saving model into specified fp32 precision...
+----------------------------- Captured stderr call -----------------------------
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 4044.65it/s]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90
+  /usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90: SentryHubDeprecationWarning: `sentry_sdk.Hub` is deprecated and will be removed in a future major release. Please consult our 1.x to 2.x migration guide for details on how to migrate `Hub` usage to the new API: https://docs.sentry.io/platforms/python/migration/1.x-to-2.x
+    self.hub = sentry_sdk.Hub(client)
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits
+  /checkout/tests/conftest.py:43: UserWarning: Running test without verifying torch version, please provide an expected torch version with --torch_ver
+    warnings.warn(
+
+tests/unit/test_output_layer_bias.py::test_output_layer_bias_is_added_to_logits
+  /checkout/tests/conftest.py:52: UserWarning: Running test without verifying cuda version, please provide an expected cuda version with --cuda_ver
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-------------------- generated xml file: /results/tests.xml --------------------
+=========================== short test summary info ============================
+FAILED tests/unit/test_output_layer_bias.py::test_llama_import_splits_lm_head_bias
+FAILED logs/use_bias_in_output_layer_testing/test_conversion.py::test_llama_import_preserves_bias_or_rejects_tied_head[tied]
+FAILED logs/use_bias_in_output_layer_testing/test_conversion.py::test_sequential_import_preserves_bias_from_disk
+FAILED logs/use_bias_in_output_layer_testing/test_conversion.py::test_vocab_padding_before_tensor_parallel_split[51]
+FAILED logs/use_bias_in_output_layer_testing/test_conversion.py::test_mamba_export_preserves_or_rejects_biased_head[bias-on]
+================== 5 failed, 14 passed, 3 warnings in 29.42s ===================

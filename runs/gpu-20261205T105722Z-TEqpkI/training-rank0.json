@@ -1,0 +1,11 @@
+{
+  "rank": 0,
+  "shard_size": 256,
+  "first_bias_update": 0.09999997913837433,
+  "first_loss": 6.298288345336914,
+  "second_loss": 6.447544574737549,
+  "resumed_loss": 6.447544574737549,
+  "checkpoint_bias_exact": true,
+  "checkpoint_logits_exact": true,
+  "replay_bias_exact": true
+}

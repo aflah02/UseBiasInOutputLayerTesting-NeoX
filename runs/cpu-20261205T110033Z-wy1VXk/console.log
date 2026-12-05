@@ -1,0 +1,74 @@
+{'torch': '2.3.0a0+ebedce2', 'deepspeed': '0.16.5+91d1c55b', 'transformers': '4.51.3', 'transformer-engine': '1.12.0'}
+/usr/local/lib/python3.10/dist-packages/hypothesis/database.py:57: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path='/checkout/.hypothesis/examples'
+  warnings.warn(
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-8.0.0, pluggy-1.4.0 -- /usr/bin/python
+hypothesis profile 'default' -> database=InMemoryExampleDatabase({})
+rootdir: /checkout
+configfile: tests/pytest.ini
+plugins: shard-0.1.2, hypothesis-5.35.1, flakefinder-1.1.0, xdist-3.5.0, rerunfailures-13.0, xdoctest-1.0.2, anyio-4.16.0
+collecting ... collected 2 items / 2 errors
+Running 2 items in this shard: tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[1], tests/unit/test_convert_neox_to_hf_pipeline.py::test_convert_pipeline_checkpoint[2]
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_output_layer_bias.py _____________
+ImportError while importing test module '/checkout/tests/unit/test_output_layer_bias.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/unit/test_output_layer_bias.py:28: in <module>
+    from megatron.model.parameterization import get_param_groups, output_multiplier
+megatron/model/__init__.py:17: in <module>
+    from .gpt2_model import GPT2ModelPipe
+megatron/model/gpt2_model.py:49: in <module>
+    from megatron.model.mamba import ParallelMambaResidualLayerPipe
+megatron/model/mamba/__init__.py:1: in <module>
+    from .mamba import (
+megatron/model/mamba/mamba.py:8: in <module>
+    from mamba_ssm.ops.selective_scan_interface import (
+/mamba/mamba_ssm/__init__.py:3: in <module>
+    from mamba_ssm.ops.selective_scan_interface import selective_scan_fn, mamba_inner_fn
+/mamba/mamba_ssm/ops/selective_scan_interface.py:16: in <module>
+    import selective_scan_cuda
+E   ImportError: /mamba/selective_scan_cuda.cpython-310-x86_64-linux-gnu.so: undefined symbol: _ZN3c104cuda14ExchangeDeviceEa
+------------------------------- Captured stdout --------------------------------
+[2026-12-05 11:00:37,075] [WARNING] [real_accelerator.py:194:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+[2026-12-05 11:00:37,091] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cpu (auto detect)
+------------------------------- Captured stderr --------------------------------
+No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+__ ERROR collecting logs/use_bias_in_output_layer_testing/test_conversion.py ___
+ImportError while importing test module '/checkout/logs/use_bias_in_output_layer_testing/test_conversion.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+logs/use_bias_in_output_layer_testing/test_conversion.py:8: in <module>
+    from tools.ckpts.convert_hf_to_sequential import convert_hf_to_sequential, shard_sequential_mp
+tools/ckpts/convert_hf_to_sequential.py:22: in <module>
+    from megatron.training import get_model, get_optimizer, get_learning_rate_scheduler
+megatron/training.py:44: in <module>
+    from megatron.model import (
+megatron/model/__init__.py:17: in <module>
+    from .gpt2_model import GPT2ModelPipe
+megatron/model/gpt2_model.py:49: in <module>
+    from megatron.model.mamba import ParallelMambaResidualLayerPipe
+megatron/model/mamba/__init__.py:1: in <module>
+    from .mamba import (
+megatron/model/mamba/mamba.py:8: in <module>
+    from mamba_ssm.ops.selective_scan_interface import (
+/mamba/mamba_ssm/ops/selective_scan_interface.py:16: in <module>
+    import selective_scan_cuda
+E   ImportError: /mamba/selective_scan_cuda.cpython-310-x86_64-linux-gnu.so: undefined symbol: _ZN3c104cuda14ExchangeDeviceEa
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90
+  /usr/local/lib/python3.10/dist-packages/wandb/analytics/sentry.py:90: SentryHubDeprecationWarning: `sentry_sdk.Hub` is deprecated and will be removed in a future major release. Please consult our 1.x to 2.x migration guide for details on how to migrate `Hub` usage to the new API: https://docs.sentry.io/platforms/python/migration/1.x-to-2.x
+    self.hub = sentry_sdk.Hub(client)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-------------------- generated xml file: /results/tests.xml --------------------
+=========================== short test summary info ============================
+ERROR tests/unit/test_output_layer_bias.py
+ERROR logs/use_bias_in_output_layer_testing/test_conversion.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+========================= 1 warning, 2 errors in 7.12s =========================
